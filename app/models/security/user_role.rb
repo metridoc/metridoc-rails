@@ -2,6 +2,8 @@ class Security::UserRole < ApplicationRecord
   has_many :admin_users, dependent: :nullify
   has_many :user_role_sections, dependent: :destroy, class_name: "Security::UserRoleSection"
 
+  validates :inactivity_threshold, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+
   accepts_nested_attributes_for :user_role_sections, allow_destroy: true, reject_if: proc {|attributes| attributes['section'].blank? }
 
   MANAGED_SECTIONS = [  
