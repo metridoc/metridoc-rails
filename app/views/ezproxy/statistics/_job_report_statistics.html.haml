@@ -2,7 +2,8 @@
 %h2 Fiscal Year EZProxy Usage
 
 - minimum_year = (Ezproxy::EzpaarseJobReport.minimum(:date) + 6.months).year
-- maximum_year = (Ezproxy::EzpaarseJobReport.maximum(:date) + 6.months).year
+- maximum_date = Ezproxy::EzpaarseJobReport.maximum(:date)
+- maximum_year = (maximum_date + 6.months).year
 
 - params[:fiscal_year] ||= maximum_year
 
@@ -15,11 +16,11 @@
         %td Filter on Fiscal Year:
         %td
         %td
-          = select_tag :fiscal_year, 
-            options_for_select(maximum_year.downto(minimum_year))
+          = select_tag :fiscal_year,
+            options_for_select(maximum_year.downto(minimum_year), params[:fiscal_year].to_i)
         %td{rowspan:0}= submit_tag "Filter"
 
-- fiscal_year = params[:fiscal_year]
+- fiscal_year = params[:fiscal_year].to_i
 - fiscal_year_range = Date.new(fiscal_year-1, 7, 1)..Date.new(fiscal_year, 6, 30)
 - model = Ezproxy::EzpaarseJobReport.where(date: fiscal_year_range).where(date: Date.new(2024,9,1)..)
 %hr
@@ -49,15 +50,15 @@
   %div{style: "width: 100%; display: flex; align-items: stretch;"}
     %div{style: "width: 47%;"}
       - column_counter = (model.column_names - ["id", "date", "filename", "lines_input", "on_campus", "off_campus"]).map{|x| [x,0]}.to_h
-      - Ezproxy::EzpaarseJobReport.where(date: 1.week.ago..).each{|x| column_counter.keys.each{|k| column_counter[k] += x[k]}}
+      - Ezproxy::EzpaarseJobReport.where(date: (maximum_date - 6.days)..maximum_date).each{|x| column_counter.keys.each{|k| column_counter[k] += x[k].to_f}}
       = pie_chart column_counter,
         download: true,
         thousands: ',',
         legend: "right",
-        title: "Requests from the last week"
+        title: "Requests from #{(maximum_date - 6.days).strftime('%b %-d')} – #{maximum_date.strftime('%b %-d, %Y')}"
     %div{style: "width: 47%;"}
       - column_counter = column_counter.map{|k, _| [k, 0]}.to_h
-      - model.each{|x| column_counter.keys.each{|k| column_counter[k] += x[k]}}
+      - model.each{|x| column_counter.keys.each{|k| column_counter[k] += x[k].to_f}}
       = pie_chart column_counter,
         download: true,
         thousands: ',',
