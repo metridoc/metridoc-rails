@@ -2,7 +2,7 @@ require 'roo'
 
 class Tools::FileUploadImport < ApplicationRecord
 
-  belongs_to :uploaded_by, class_name: "AdminUser"
+  belongs_to :uploaded_by, class_name: "AdminUser", optional: true
   has_many :file_upload_import_logs, -> { order(:sequence) }, class_name: "Tools::FileUploadImportLog"
 
   before_create :set_defaults
