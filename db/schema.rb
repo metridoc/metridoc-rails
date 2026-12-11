@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_16_215058) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_192529) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgstattuple"
@@ -1638,7 +1638,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_215058) do
     t.string "range"
     t.integer "size"
     t.decimal "runtime"
-    t.datetime "downloaded"
+    t.datetime "imported_at"
+    t.datetime "exported_at"
     t.index ["ident"], name: "index_keyserver_reports_on_ident", unique: true
   end
 
