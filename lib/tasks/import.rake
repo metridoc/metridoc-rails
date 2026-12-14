@@ -7,10 +7,7 @@ task :import => :environment do |_t, args|
     ["c", "config_folder", "Required Configuration Folder"],
     ["t", "test_mode", "Optional Test mode true/false"],
     ["s", "single_step", "Optional Single Step to run"],
-    ["i", "import_folder", "Optional Import Folder"],
-    ["m", "move_to_folder", "Optional Move to Folder to move the files under after import is done"],
-    ["f", "from_date", "From Date"],
-    ["o", "to_date", "To Date"]
+    ["S", "steps", "Optional list of steps to run, e.g. 1,2,3 or 4-10 or 1-3,7"]
   ]
 
   options = {}
@@ -27,5 +24,5 @@ task :import => :environment do |_t, args|
   option_parser.parse!(args)
 
   m = Import::Main.new(options)
-  exit m.execute(options[:single_step].present? ? [options[:single_step].to_i] : nil) ? 0 : 1
+  exit m.execute(Util.selected_steps(options)) ? 0 : 1
 end

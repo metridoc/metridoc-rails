@@ -1,11 +1,21 @@
 module Export
   class Keyserver::Task < Task
+
+    def self.token_provider(config)
+      @token_provider ||= Keyserver::TokenProvider.new(
+        base_url: config["keyreporter_url"],
+        endpoint: config["token_endpoint"],
+        lifetime: config.fetch("token_lifetime", 3600),
+        scope: config.fetch("token_scope", [])
+      )
+    end
+
     def access_token
-      @access_token ||= task_config['access_token']
+      self.class.token_provider(task_config).token
     end
 
     def request_headers
-      @request_headers ||= {
+      {
         "Authorization" => "Bearer #{access_token}",
         "Accept" => "application/json",
         "Content-Type" => "application/json"
@@ -23,62 +33,62 @@ module Export
     def get_reports
       report_name = task_config["report_name"]
       return nil unless report_name
-      ::Keyserver::Report.where(name: report_name, downloaded: nil).pluck(:ident)
+      ::Keyserver::Report.where(name: report_name, imported_at: nil).pluck(:ident)
     end
 
-    def mark_reports_downloaded
-      return if @downloaded_reports.blank?
+    def mark_reports_exported
+      return if @exported_reports.blank?
       ::Keyserver::Report
-        .where(ident: @downloaded_reports)
-        .update_all(downloaded: Time.current)
+        .where(ident: @exported_reports)
+        .update_all(exported_at: Time.current)
     end
-    
-    def fetch_response(api_endpoint = endpoint)
-      begin
-        connection = Faraday.new do |f|
-          f.options.timeout = 10
-          f.options.open_timeout = 10
-        end
 
-        response = connection.get(api_endpoint, parameters, request_headers)
+    def refresh_and_fetch_response(api_endpoint)
+      self.class.token_provider(task_config).invalidate!
+      fetch_response(api_endpoint: api_endpoint, retry_call: false)
+    end
 
-        if response.success?
-          return JSON.parse(response.body)
-        else
-          case response.status
-            when 401 then raise "Invalid Access Token"
-            when 403 then raise "Access denied"
-            when 404 then raise "Invalid enpoint"
-          end
-        end
-      rescue Faraday::TimeoutError, Faraday::ConnectionFailed => err
-        log "Network Error: #{err.message}"
-      rescue JSON::ParserError => err
-        log "JSON Error: #{err.message}"
-      rescue StandardError => err
-        log "Error: #{err.message}"
+    def fetch_response(api_endpoint: endpoint, retry_call: true)
+      connection = Faraday.new do |f|
+        f.options.timeout = 10
+        f.options.open_timeout = 10
+      end
+
+      response = connection.get(api_endpoint, parameters, request_headers)
+      return JSON.parse(response.body) if response.success?
+
+      case response.status
+      when 401, 419
+        raise "Authentication failed: #{response.status}" unless retry_call
+        log "#{response.status}: refreshing token and retrying"
+        refresh_and_fetch_response(api_endpoint)
+      when 403 then raise "Access denied: #{api_endpoint}"
+      when 404 then raise "Invalid endpoint: #{api_endpoint}"
+      else raise "Unexpected response #{response.status} from #{api_endpoint}"
       end
     end
 
     def connect
-      reports = get_reports()
+      reports = get_reports
 
       @document = []
-      @downloaded_reports = []
+      @exported_reports = []
 
+      # Non-report exports (computers, products, report list) should never be empty
       if reports.nil?
         @document = fetch_response
-      elsif reports.blank?
-        log "No reports found"
-      else
-        reports.each do |report_id|
-          report_endpoint = endpoint % {report_id: report_id}
-          data = fetch_response(report_endpoint)
-          next if data.nil?
+        raise "Empty response from #{endpoint}" if @document.blank?
+        return
+      end
 
-          @document += data
-          @downloaded_reports << report_id
-        end
+      return log("No reports found") if reports.blank?
+
+      reports.each do |report_id|
+        report_endpoint = endpoint % {report_id: report_id}
+        data = fetch_response(api_endpoint: report_endpoint)
+
+        @document += data
+        @exported_reports << report_id
       end
     end
 
@@ -94,7 +104,6 @@ module Export
       end
     end
 
-
     # Write the data in batches to file
     def write_batch_data
       # Open the CSV file to append to it
@@ -102,11 +111,6 @@ module Export
 
         # Loop through each entry of the return document
         @document.each do |h|
-          # Check if all keys are in h
-          missing_keys = @headers - h.keys
-          # Add any missing elements to h as a nil value
-          missing_keys.each{|k| h[k] = nil}
-
           # Add to the csv, maintaining the same order as the header
           csv << @headers.map{|header| h.fetch(header, nil)}
         end
@@ -119,22 +123,25 @@ module Export
       FileUtils.mkdir_p task_config["export_folder"]
       connect
 
-      # Write to file
-      unless @document.blank?
+      # Write a blank file if a report export is successful but empty
+      if @document.blank?
+        File.write(csv_file_path, "")
+      else
         write_column_headers
         write_batch_data
-        mark_reports_downloaded
       end
+
+      mark_reports_exported
 
       # Mark the Step as successful
       log_job_execution_step.set_status!("successful")
-      return true
+      true
 
     rescue => ex
       # In case of an error, mark the job as unsuccessful
-      log "Error => [#{ex.message}]"
+      log_exception(ex)
       log_job_execution_step.set_status!("failed")
-      return false
+      false
     end # End Execution
   end
 end

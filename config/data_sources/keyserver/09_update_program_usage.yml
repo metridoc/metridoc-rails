@@ -51,3 +51,9 @@ sql: |
     school = CASE WHEN nu.occurrences = 1 THEN nu.school ELSE 'Ambiguous' END
   FROM name_uniqueness nu
   WHERE LOWER(kpu.user_name) = LOWER(nu.full_name);
+
+  UPDATE keyserver_reports
+  SET imported_at = NOW()
+  WHERE name = 'ProgramUsage'
+    AND exported_at IS NOT NULL
+    AND imported_at IS NULL;

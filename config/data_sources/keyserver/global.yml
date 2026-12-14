@@ -2,4 +2,10 @@
 # Keyserver data source configuration
 export_folder: '/tmp/keyserver'
 keyreporter_url: 'https://keyserver.library.upenn.edu'
-access_token: <%= Rails.application.credentials.keyserver.access_token %>
+token_endpoint: '/api/v2/token'
+token_lifetime: 3600
+token_scope:
+  - table.computer.read
+  - table.product.read
+  - table.program.read
+  - table.report.read
