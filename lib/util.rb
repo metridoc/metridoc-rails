@@ -1,6 +1,34 @@
 module Util
   class << self
 
+    # Parse a list of load sequences such as "1,2,3", "4-10" or "1-3,7"
+    # into a sorted array of unique integers.
+    def parse_steps(value)
+      value.to_s.split(",").map(&:strip).reject(&:empty?).flat_map { |part|
+        if part.include?("-")
+          first, last = part.split("-", 2).map { |n| Integer(n.strip) }
+          raise ArgumentError, "Invalid step range '#{part}'" if first > last
+          (first..last).to_a
+        else
+          [Integer(part)]
+        end
+      }.uniq.sort
+    rescue ArgumentError, TypeError => e
+      raise ArgumentError, "Invalid --steps value '#{value}': #{e.message}"
+    end
+
+    # Resolve the --single_step / --steps rake options into a list of sequences
+    # Returns nil when neither is given, meaning run every step
+    def selected_steps(options)
+      if options[:single_step].present? && options[:steps].present?
+        raise ArgumentError, "Use either --single_step or --steps, not both"
+      end
+
+      return [Integer(options[:single_step])] if options[:single_step].present?
+      return parse_steps(options[:steps]) if options[:steps].present?
+      nil
+    end
+
     def valid_integer?(v)
       return v.blank? || v.match(/\A[+-]?\d+\z/).present?
     end

@@ -204,7 +204,8 @@
   %h2 Reports
   %p
     The computer, product, and program usage are extracted to a report on an automated schedule in the Keyserver Report interface.
-    The report table will track which reports have been downloaded and be used as a filter for selecting reports that still need to be downloaded.
+    The report table will track which reports have been exported to CSV and then imported into the database.
+    Reports that have not yet been imported are fetched again on the next run.
     The table contains the following fields:
 
   %table
@@ -266,10 +267,15 @@
         %td
         %td Total runtime to create report.
       %tr
-        %td downloaded
+        %td exported_at
         %td datetime
         %td
-        %td The date the report was downloaded
+        %td The date the report was exported to a CSV file
+      %tr
+        %td imported_at
+        %td datetime
+        %td
+        %td The date the report was imported into the database
   %h2 Computer Sessions
   %p
     The sessions table is extracted from the "Session Dump" module.

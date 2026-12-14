@@ -80,5 +80,15 @@ module Export
       puts log
     end
 
+    # Log an exception's class, message, origin, and cause
+    def log_exception(ex, lines: 5)
+      log "Error => #{ex.class}: #{ex.message}"
+
+      trace = Rails.backtrace_cleaner.clean(ex.backtrace || []).first(lines)
+      trace.each { |line| log "  at #{line}" }
+
+      log "Caused by => #{ex.cause.class}: #{ex.cause.message}" if ex.cause
+    end
+
   end
 end

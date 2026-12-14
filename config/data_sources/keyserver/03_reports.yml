@@ -11,8 +11,8 @@ report_path: '/api/v2/report/items'
 unique_keys:          [ident]
 upsert: true
 
-# Exclude 'downloaded' so re-importing the report list
-# does not reset the downloaded timestamp
+# Exclude 'exported_at' and 'imported_at' so
+# re-importing the report list does not reset the timestamps.
 upsert_columns:
   - "name"
   - "module_id"
