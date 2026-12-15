@@ -44,6 +44,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gosu \
     postgresql-client \
     xsltproc && \
+    apt-get install -y --no-install-recommends --only-upgrade \
+    linux-libc-dev \
+    libc-bin \
+    libssl-dev \
+    libzstd1 \
+    openssl \
+    tar && \
     rm -rf /var/lib/apt/lists/*
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
