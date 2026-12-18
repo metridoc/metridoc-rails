@@ -93,6 +93,11 @@ Vagrant.configure("2") do |config|
       # To get parallels working you may need to run:
       #   vagrant plugin uninstall vagrant-disksize
       cfg.vm.provider :parallels do |prl, override|
+        # vagrant-parallels ignores forwarded ports with id "ssh" (it SSHes to the VM IP directly),
+        # but Vagrant still runs its port collision check on them, and that check can falsely report
+        # every port as in use on some Macs (Ruby < 3.4 connect_timeout bug). Disable it here.
+        override.vm.network :forwarded_port, id: "ssh", host: info[:port], guest: 22, disabled: true
+
         prl.name = hostname
         prl.memory = info[:mem]
         prl.cpus = info[:cpus]
