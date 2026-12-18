@@ -1,11 +1,6 @@
 class AdminUser < ApplicationRecord
   belongs_to :user_role, class_name: "Security::UserRole", optional: true
 
-  # Delete related report queries if the user is deleted
-  has_many :report_queries,
-    class_name: "Report::Query",
-    foreign_key: :owner_id,
-    dependent: :destroy
   # Unlink the user from file uploads if the user is deleted
   has_many :file_uploads,
     class_name: "Tools::FileUploadImport",
