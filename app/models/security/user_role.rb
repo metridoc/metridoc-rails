@@ -22,7 +22,6 @@ class Security::UserRole < ApplicationRecord
     "LibraryStaff",
     "MeeScan",
     "Log",
-    "Report",
     "Security",
     "Springshare",
     "StreamDeck",

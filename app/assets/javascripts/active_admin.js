@@ -3,10 +3,6 @@
 // Utility to manage the file upload tool
 //= require file_upload_imports
 
-// Utility to manage exporting reports
-//= require report_template
-//= require report_query
-
 // Chartkick plotting via Chart.js
 //= require Chart.bundle
 //= require chartkick
