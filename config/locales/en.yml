@@ -136,7 +136,6 @@ en:
     no_records_found: "No records found."
     process: "Process"
     download: "Download"
-    reports: "Reports"
     tools: "Tools"
     security: "Security"
     admin: "Admin"
@@ -163,7 +162,6 @@ en:
       librarystaff: "Library Staff Census"
       meescan: "MeeScan Data"
       log: "Log"
-      report: "Reports"
       security: "Security"
       springshare: "SpringShare LibApps Data"
       streamdeck: "Stream Deck Data"
@@ -173,16 +171,6 @@ en:
       upennalma: "Alma Demographics"
     are_you_sure: "Are you sure?"
     file_upload_import:
-      statuses:
-        pending: "Pending"
-        in-progress: "In Progress"
-        success: "Success"
-        failed:  "Failed"
-        cancelled: "Cancelled"
-    report_template:
-      run_as_query: "Run as Query"
-    report_query:
-      save_as_template: "Save As Template"
       statuses:
         pending: "Pending"
         in-progress: "In Progress"
@@ -244,12 +232,6 @@ en:
       gate_count/card_swipe:
         one: "Gate Count Card Swipe"
         other: "Gate Count Card Swipes"
-      report/query:
-        one: "Report Query"
-        other: "Report Queries"
-      report/template:
-        one: "Report Template"
-        other: "Report Templates"
       alma/circulation:
         one: "Alma Circulation"
         other: "Alma Circulations"
@@ -391,22 +373,6 @@ en:
         uploaded_file: "Upload File"
         post_sql_to_execute: "Post SQL To Execute"
         comments: "Comments"
-      report/template:
-        full_sql: "Full SQL to execute (other fields will be ignored)"
-      report/query:
-        full_sql: "Full SQL to execute (other fields will be ignored)"
-        owner_id: "Owner"
-        name: "Name"
-        comments: "Comments"
-        select_section: "Select Section"
-        from_section: "From Section"
-        where_section: "Where Section"
-        group_by_section: "Group By Section"
-        order_section: "Order Section"
-        status: "Status"
-        last_run_at: "Last Run At"
-        last_error_message: "Last Error Message"
-        output_file_name: "Output File"
       ares/item_usage:
         semester: "Semester"
         item_id: "Item ID"

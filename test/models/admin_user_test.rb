@@ -50,14 +50,12 @@ class AdminUserTest < ActiveSupport::TestCase
     assert_not AdminUser.prunable.exists?(u.id)
   end
 
-  test "destroy removes queries and nullifies uploads" do
+  test "destroy nullifies uploads" do
     u = create_user(created_at: 200.days.ago)
-    Report::Query.insert_all([{ owner_id: u.id, name: "q", created_at: Time.current, updated_at: Time.current }])
     Tools::FileUploadImport.insert_all([{ uploaded_by_id: u.id, target_model: "X", uploaded_at: Time.current,
                                           created_at: Time.current, updated_at: Time.current }])
     upload_id = Tools::FileUploadImport.find_by(uploaded_by_id: u.id).id
     u.destroy!
-    assert_equal 0, Report::Query.where(owner_id: u.id).count
     assert_nil Tools::FileUploadImport.find(upload_id).uploaded_by_id
   end
 

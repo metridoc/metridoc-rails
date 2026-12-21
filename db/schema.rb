@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_192529) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_184853) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgstattuple"
@@ -1754,63 +1754,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_192529) do
     t.string "day_of_week"
     t.integer "hour_of_day"
     t.index ["created_at", "name", "item_count", "kiosk_id"], name: "meescan_sessions_unique", unique: true
-  end
-
-  create_table "report_queries", force: :cascade do |t|
-    t.bigint "report_template_id"
-    t.integer "owner_id", null: false
-    t.string "name", null: false
-    t.string "comments"
-    t.text "select_section"
-    t.string "from_section"
-    t.string "where_section"
-    t.string "group_by_section"
-    t.text "order_section"
-    t.string "order_direction_section"
-    t.string "status"
-    t.datetime "last_run_at", precision: nil
-    t.string "last_error_message"
-    t.string "output_file_name"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.integer "total_rows_to_process"
-    t.integer "n_rows_processed"
-    t.string "full_sql"
-    t.index ["report_template_id"], name: "index_report_queries_on_report_template_id"
-  end
-
-  create_table "report_query_join_clauses", force: :cascade do |t|
-    t.string "keyword"
-    t.string "table"
-    t.string "on_keys"
-    t.bigint "report_query_id", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["report_query_id"], name: "index_report_query_join_clauses_on_report_query_id"
-  end
-
-  create_table "report_template_join_clauses", force: :cascade do |t|
-    t.string "keyword"
-    t.string "table"
-    t.string "on_keys"
-    t.bigint "report_template_id", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["report_template_id"], name: "index_report_template_join_clauses_on_report_template_id"
-  end
-
-  create_table "report_templates", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "comments"
-    t.text "select_section"
-    t.string "from_section"
-    t.string "where_section"
-    t.string "group_by_section"
-    t.text "order_section"
-    t.string "order_direction_section"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.string "full_sql"
   end
 
   create_table "reshare_borrowing_turnarounds", force: :cascade do |t|

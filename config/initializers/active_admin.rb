@@ -448,21 +448,6 @@ ActiveAdmin.setup do |config|
 
   end
 
-  # Helper method to build the report query menu
-  def build_report_query_menu(namespace)
-    namespace.build_menu do |menu|
-      menu.add label: "Report Queries",
-        url: :admin_report_queries_path,
-        if: proc{ authorized?(:read, Report::Query) },
-        parent: I18n.t("phrases.reports")
-
-      menu.add label: "Report Templates",
-        url: :admin_report_templates_path,
-        if: proc{ authorized?(:read, Report::Template) },
-        parent: I18n.t("phrases.reports")
-    end
-  end
-
   # Helper method to build the tools menu.
   def build_tools_menu(namespace)
     namespace.build_menu do |menu|
@@ -490,7 +475,6 @@ ActiveAdmin.setup do |config|
     build_data_menu(namespace)
     build_rsat_menu(namespace)
     build_admin_menu(namespace)
-    build_report_query_menu(namespace)
     build_tools_menu(namespace)
     build_documentation_menu(namespace)
 
